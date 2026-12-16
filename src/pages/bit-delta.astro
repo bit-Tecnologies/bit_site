@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Button from '../components/Button.astro';
 import FeatureCard from '../components/FeatureCard.astro';
+import ScreenshotGallery from '../components/ScreenshotGallery.astro';
 import { getLangFromUrl, useTranslations, translatePath } from '../i18n/utils';
 import { fetchLatestRelease, DELTA_APK_PATTERN } from '../utils/github';
 
@@ -137,6 +138,15 @@ const schema = {
 					<p class="text-ink-muted max-w-2xl font-light transition-colors">
 						{t('delta.screenshots_desc')}
 					</p>
+					<div class="mt-6">
+						<ScreenshotGallery
+							shots={[
+								{ src: '/screenshots/delta-home.webp', alt: t('delta.shot_home_alt'), caption: t('delta.shot_home') },
+								{ src: '/screenshots/delta-awards.webp', alt: t('delta.shot_awards_alt'), caption: t('delta.shot_awards') },
+								{ src: '/screenshots/delta-settings.webp', alt: t('delta.shot_settings_alt'), caption: t('delta.shot_settings') },
+							]}
+						/>
+					</div>
 				</div>
 
 				<!-- Roadmap -->

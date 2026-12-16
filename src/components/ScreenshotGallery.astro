@@ -1,0 +1,34 @@
+---
+// Галерея настоящих экранов приложения. Картинки — рендер реального UI-кода
+// приложения (не макеты), см. public/screenshots/.
+export interface Shot {
+  src: string;
+  alt: string;
+  caption: string;
+}
+export interface Props {
+  shots: Shot[];
+  width?: number;
+  height?: number;
+}
+const { shots, width = 540, height = 1171 } = Astro.props;
+---
+
+<ul class="flex gap-4 overflow-x-auto snap-x snap-mandatory md:justify-center pb-3 -mx-2 px-2 list-none p-0 m-0" role="list">
+  {shots.map((s) => (
+    <li class="snap-center shrink-0 w-[62%] sm:w-[34%] md:w-[30%] max-w-[260px]">
+      <figure class="m-0">
+        <img
+          src={s.src}
+          alt={s.alt}
+          width={width}
+          height={height}
+          loading="lazy"
+          decoding="async"
+          class="w-full h-auto rounded-[1.75rem] border border-[var(--border,rgba(128,128,128,.25))]"
+        />
+        <figcaption class="mt-2 text-center text-sm text-ink-muted font-light">{s.caption}</figcaption>
+      </figure>
+    </li>
+  ))}
+</ul>
