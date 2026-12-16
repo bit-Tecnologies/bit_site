@@ -4,7 +4,7 @@ import Button from '../components/Button.astro';
 import { Image } from 'astro:assets';
 import hubLogo from '../../public/bit-hub.png';
 import { getLangFromUrl, useTranslations, translatePath } from '../i18n/utils';
-import { fetchLatestRelease } from '../utils/github';
+import { fetchHubReleases } from '../utils/github';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
@@ -14,7 +14,7 @@ const title = t('hub.meta_title');
 const description = t('hub.meta_desc');
 
 // Fetch release info at build time
-const release = await fetchLatestRelease('bit-Tecnologies/bit_hub', lang).catch(() => null);
+const { stable: release, beta } = await fetchHubReleases(lang).catch(() => ({ stable: null, beta: null }));
 const version = release?.version || t('app.beta');
 const size = release?.size || t('hub.size_fallback');
 const downloadUrl = release?.url || 'https://github.com/bit-Tecnologies/bit_hub';
@@ -46,6 +46,12 @@ const downloadUrl = release?.url || 'https://github.com/bit-Tecnologies/bit_hub'
 						</svg>
 						<span>{t('app.download')} {t('hub.title')}</span>
           </Button>
+					<p class="mt-4 text-sm text-ink-muted" data-beta-block hidden={!beta}>
+						{t('hub.beta_label')}
+						<span class="font-mono" data-release="beta-version">{beta?.version}</span>
+						(<span data-release="beta-size">{beta?.size}</span>, {t('hub.beta_warning')}) —
+						<a class="underline underline-offset-2 hover:text-ink" href={beta?.url ?? 'https://github.com/bit-Tecnologies/bit_hub/releases'} data-release="beta-url" download>{t('hub.beta_download')}</a>
+					</p>
 				</div>
 
 				<!-- Features -->

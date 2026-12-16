@@ -104,6 +104,9 @@ export const ui = {
     'app.download': 'Скачать',
     'app.view_product': 'Открыть приложение',
     'app.beta': 'Бета',
+    'hub.beta_label': 'Бета-версия',
+    'hub.beta_download': 'Скачать бету',
+    'hub.beta_warning': 'может работать нестабильно',
     'app.delta_size': '~1.4 МБ',
     'theme.toggle': 'Переключить тему',
 
@@ -405,6 +408,9 @@ export const ui = {
     'app.download': 'Download',
     'app.view_product': 'View product',
     'app.beta': 'Beta',
+    'hub.beta_label': 'Beta version',
+    'hub.beta_download': 'Download beta',
+    'hub.beta_warning': 'may be unstable',
     'app.delta_size': '~1.4 MB',
     'theme.toggle': 'Toggle theme',
 
