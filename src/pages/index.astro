@@ -5,13 +5,13 @@ import Button from '../components/Button.astro';
 import { Image } from 'astro:assets';
 import hubLogo from '../../public/bit-hub.png';
 import { getLangFromUrl, useTranslations, translatePath } from '../i18n/utils';
-import { fetchLatestRelease, DELTA_APK_PATTERN } from '../utils/github';
+import { fetchLatestRelease, fetchHubReleases, DELTA_APK_PATTERN } from '../utils/github';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const translate = translatePath(Astro.url);
 
-const release = await fetchLatestRelease('bit-Tecnologies/bit_hub', lang).catch(() => null);
+const { stable: release, beta } = await fetchHubReleases(lang).catch(() => ({ stable: null, beta: null }));
 const deltaRelease = await fetchLatestRelease('bit-Tecnologies/bit_delta', lang, DELTA_APK_PATTERN).catch(() => null);
 const downloadUrl = release?.url || translate('/bit-hub');
 const hubReleaseVersion = release?.version || t('hero.hub_release_fallback');
@@ -321,6 +321,12 @@ const productCards = [
 							<Button href="https://github.com/bit-Tecnologies/bit-site" variant="outline" target="_blank" rel="noopener noreferrer"><span>{t('home.cta_github')}</span></Button>
 						</div>
 						<p class="mt-5 font-mono text-sm text-ink-faint">{t('home.cta_file_info_full').replace('{size}', release?.size || t('hero.hub_size_fallback'))}</p>
+						<p class="mt-3 text-sm text-ink-muted" data-beta-block hidden={!beta}>
+							{t('hub.beta_label')}
+							<span class="font-mono" data-release="beta-version">{beta?.version}</span>
+							({t('hub.beta_warning')}) —
+							<a class="underline underline-offset-2 hover:text-ink" href={beta?.url ?? 'https://github.com/bit-Tecnologies/bit_hub/releases'} data-release="beta-url" download>{t('hub.beta_download')}</a>
+						</p>
 					</div>
 			</div>
 		</div>

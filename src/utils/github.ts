@@ -8,14 +8,11 @@ export interface GitHubRelease {
   changelog: string;
 }
 
-const HUB_APK_PATTERN = /^bithub-\d+-v\d+\.\d+\.\d+\.\d+-release\.apk$/;
+import { HUB_APK_PATTERN, pickAny, pickChannels, type Picked, type ReleaseLike } from './releases';
+
 export const DELTA_APK_PATTERN = /^bitdelta-\d+-v\d+(\.\d+)+-release\.apk$/;
 
-export async function fetchLatestRelease(
-  repo: string,
-  lang: string = 'ru',
-  apkPattern: RegExp = HUB_APK_PATTERN
-): Promise<GitHubRelease | null> {
+async function fetchReleaseList(repo: string): Promise<ReleaseLike[] | null> {
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 second timeout
@@ -42,50 +39,7 @@ export async function fetchLatestRelease(
       console.warn(`Invalid response from GitHub API for ${repo}`);
       return null;
     }
-
-    // Find the latest release with a matching APK asset
-    let latestRelease = null;
-    let apkAsset = null;
-
-    for (const release of data) {
-      const foundAsset = release.assets?.find((asset: Record<string, unknown>) =>
-        asset && typeof asset === 'object' && asset.name && typeof asset.name === 'string' &&
-        apkPattern.test(asset.name as string)
-      );
-
-      if (foundAsset) {
-        apkAsset = foundAsset;
-        latestRelease = release;
-        break; // Use the first (most recent) release with a matching APK
-      }
-    }
-
-    if (!latestRelease) {
-      console.warn(`No release found with matching APK pattern for ${repo}`);
-      return null;
-    }
-
-    const sizeUnit = lang === 'en' ? 'MB' : 'МБ';
-    const unknownLabel = lang === 'en' ? 'Unknown' : 'Неизвестно';
-    const noDescLabel = lang === 'en' ? 'No release description.' : 'Нет описания релиза.';
-    const locale = lang === 'en' ? 'en-US' : 'ru-RU';
-
-    let sizeStr = unknownLabel;
-    if (apkAsset && apkAsset.size && typeof apkAsset.size === 'number') {
-      sizeStr = (apkAsset.size / (1024 * 1024)).toFixed(1) + ' ' + sizeUnit;
-    }
-
-    return {
-      version: latestRelease.tag_name || latestRelease.name || 'Latest',
-      url: apkAsset?.browser_download_url || latestRelease.html_url || `https://github.com/${repo}/releases/latest`,
-      size: sizeStr,
-      publishedAt: latestRelease.published_at ? new Date(latestRelease.published_at).toLocaleDateString(locale, {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      }) : unknownLabel,
-      changelog: latestRelease.body || noDescLabel
-    };
+    return data as ReleaseLike[];
   } catch (e) {
     if (e instanceof Error && e.name === 'AbortError') {
       console.warn(`Timeout fetching GitHub release for ${repo}; using fallback release data.`);
@@ -95,4 +49,58 @@ export async function fetchLatestRelease(
     }
     return null;
   }
+}
+
+function toRelease(picked: Picked, repo: string, lang: string): GitHubRelease {
+  const { release, asset } = picked;
+  const sizeUnit = lang === 'en' ? 'MB' : 'МБ';
+  const unknownLabel = lang === 'en' ? 'Unknown' : 'Неизвестно';
+  const noDescLabel = lang === 'en' ? 'No release description.' : 'Нет описания релиза.';
+  const locale = lang === 'en' ? 'en-US' : 'ru-RU';
+
+  const sizeStr = typeof asset.size === 'number' && asset.size > 0
+    ? (asset.size / (1024 * 1024)).toFixed(1) + ' ' + sizeUnit
+    : unknownLabel;
+
+  return {
+    version: release.tag_name || release.name || 'Latest',
+    url: asset.browser_download_url || release.html_url || `https://github.com/${repo}/releases/latest`,
+    size: sizeStr,
+    publishedAt: release.published_at ? new Date(release.published_at).toLocaleDateString(locale, {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric'
+    }) : unknownLabel,
+    changelog: release.body || noDescLabel
+  };
+}
+
+/** Самый свежий по версии релиз с подходящим APK, публичный или пре-релиз (используется для bit Delta). */
+export async function fetchLatestRelease(
+  repo: string,
+  lang: string = 'ru',
+  apkPattern: RegExp = HUB_APK_PATTERN
+): Promise<GitHubRelease | null> {
+  const list = await fetchReleaseList(repo);
+  if (!list) return null;
+  const picked = pickAny(list, apkPattern);
+  if (!picked) {
+    console.warn(`No release found with matching APK pattern for ${repo}`);
+    return null;
+  }
+  return toRelease(picked, repo, lang);
+}
+
+/** Для bit Hub: публичный релиз (основная кнопка) и бета (если есть пре-релиз новее публичного). */
+export async function fetchHubReleases(
+  lang: string = 'ru'
+): Promise<{ stable: GitHubRelease | null; beta: GitHubRelease | null }> {
+  const repo = 'bit-Tecnologies/bit_hub';
+  const list = await fetchReleaseList(repo);
+  if (!list) return { stable: null, beta: null };
+  const { stable, beta } = pickChannels(list, HUB_APK_PATTERN);
+  return {
+    stable: stable ? toRelease(stable, repo, lang) : null,
+    beta: beta ? toRelease(beta, repo, lang) : null
+  };
 }
