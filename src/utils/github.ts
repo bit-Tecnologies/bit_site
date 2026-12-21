@@ -91,6 +91,23 @@ export async function fetchLatestRelease(
   return toRelease(picked, repo, lang);
 }
 
+/**
+ * Для bit Delta: публичный релиз (stable) и пре-релиз новее него (beta).
+ * Пока публичных релизов нет, основной считается beta — вызывающий код берёт `stable ?? beta`.
+ */
+export async function fetchDeltaReleases(
+  lang: string = 'ru'
+): Promise<{ stable: GitHubRelease | null; beta: GitHubRelease | null }> {
+  const repo = 'bit-Tecnologies/bit_delta';
+  const list = await fetchReleaseList(repo);
+  if (!list) return { stable: null, beta: null };
+  const { stable, beta } = pickChannels(list, DELTA_APK_PATTERN);
+  return {
+    stable: stable ? toRelease(stable, repo, lang) : null,
+    beta: beta ? toRelease(beta, repo, lang) : null
+  };
+}
+
 /** Для bit Hub: публичный релиз (основная кнопка) и бета (если есть пре-релиз новее публичного). */
 export async function fetchHubReleases(
   lang: string = 'ru'

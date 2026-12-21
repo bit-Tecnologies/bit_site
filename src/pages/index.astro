@@ -5,14 +5,15 @@ import Button from '../components/Button.astro';
 import { Image } from 'astro:assets';
 import hubLogo from '../../public/bit-hub.png';
 import { getLangFromUrl, useTranslations, translatePath } from '../i18n/utils';
-import { fetchLatestRelease, fetchHubReleases, DELTA_APK_PATTERN } from '../utils/github';
+import { fetchDeltaReleases, fetchHubReleases } from '../utils/github';
 
 const lang = getLangFromUrl(Astro.url);
 const t = useTranslations(lang);
 const translate = translatePath(Astro.url);
 
 const { stable: release, beta } = await fetchHubReleases(lang).catch(() => ({ stable: null, beta: null }));
-const deltaRelease = await fetchLatestRelease('bit-Tecnologies/bit_delta', lang, DELTA_APK_PATTERN).catch(() => null);
+const { stable: deltaStable, beta: deltaBeta } = await fetchDeltaReleases(lang).catch(() => ({ stable: null, beta: null }));
+const deltaRelease = deltaStable ?? deltaBeta;
 const downloadUrl = release?.url || translate('/bit-hub');
 const hubReleaseVersion = release?.version || t('hero.hub_release_fallback');
 
