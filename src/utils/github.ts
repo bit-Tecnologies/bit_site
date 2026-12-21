@@ -8,9 +8,8 @@ export interface GitHubRelease {
   changelog: string;
 }
 
-import { HUB_APK_PATTERN, pickAny, pickChannels, type Picked, type ReleaseLike } from './releases';
+import { HUB_APK_PATTERN, DELTA_APK_PATTERN, pickAny, pickChannels, type Picked, type ReleaseLike } from './releases';
 
-export const DELTA_APK_PATTERN = /^bitdelta-\d+-v\d+(\.\d+)+-release\.apk$/;
 
 async function fetchReleaseList(repo: string): Promise<ReleaseLike[] | null> {
   try {

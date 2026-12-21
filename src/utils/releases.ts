@@ -23,6 +23,7 @@ export interface Picked {
 }
 
 export const HUB_APK_PATTERN = /^bithub-\d+-v\d+\.\d+\.\d+\.\d+-release\.apk$/;
+export const DELTA_APK_PATTERN = /^bitdelta-\d+-v\d+(\.\d+)+-release\.apk$/;
 
 /** "v0.0.2.12" / "v0.0.1.1alpha" -> [0, 0, 2, 12]. Нет цифр -> []. */
 export function versionParts(tag: string | undefined): number[] {
